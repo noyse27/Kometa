@@ -48,7 +48,7 @@ rating_sources = [
     "trakt_user_rating",
 ]
 float_vars = ["audience_rating", "critic_rating", "user_rating"] + rating_sources
-int_vars = ["runtime", "total_runtime", "season_number", "episode_number", "episode_count", "versions"]
+int_vars = ["runtime", "total_runtime", "total_runtime_unseen", "season_number", "episode_number", "episode_count", "versions"]
 date_vars = ["originally_available"]
 types_for_var = {
     "movie_show_season_episode_artist_album": ["runtime", "title", "user_rating"],
@@ -79,7 +79,7 @@ types_for_var = {
     ],
     "show_episode": ["serializd_rating"],
     "movie_show_season": ["original_title", "trakt_user_rating"],
-    "show_season_artist_album": ["total_runtime"],
+    "show_season_artist_album": ["total_runtime", "total_runtime_unseen"],
     "movie_show_episode": ["audience_rating", "content_rating", "floppy_rating"],
     "movie_show": ["anidb_average_rating", "anidb_rating", "anidb_score_rating", "mal_rating", "edition"],
     "movie_episode": ["bitrate", "versions"],
@@ -92,6 +92,7 @@ var_mods = {
     "originally_available": ["", "["],
     "runtime": ["", "H", "M"],
     "total_runtime": ["", "H", "M"],
+    "total_runtime_unseen": ["", "H", "M"],
 }
 for mod in float_vars:
     var_mods[mod] = ["", "%", "#", "/"]

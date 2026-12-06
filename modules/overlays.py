@@ -189,6 +189,11 @@ class Overlays:
                                             sub_items = self.library.cached_item_subitems(item, "episodes") if current_overlay.level in ["show", "season"] else self.library.cached_item_subitems(item, "tracks")
                                             sub_items = [ep.duration for ep in sub_items if hasattr(ep, "duration") and ep.duration]
                                         real_value = sum(sub_items)
+                                    elif actual == "total_runtime_unseen":
+                                        with timings.track("overlay_runtime_lookup", library=self.library.name):
+                                            sub_items = self.library.cached_item_subitems(item, "episodes") if current_overlay.level in ["show", "season"] else self.library.cached_item_subitems(item, "tracks")
+                                            sub_items = [ep.duration for ep in sub_items if hasattr(ep, "duration") and ep.duration and not getattr(ep, "viewCount", 0)]
+                                        real_value = sum(sub_items)
                                     else:
                                         if not hasattr(item, actual):
                                             continue
@@ -342,6 +347,11 @@ class Overlays:
                                                 sub_items = self.library.cached_item_subitems(item, "episodes") if text_overlay.level in ["show", "season"] else self.library.cached_item_subitems(item, "tracks")
                                                 sub_items = [ep.duration for ep in sub_items if hasattr(ep, "duration") and ep.duration]  # type: ignore[union-attr]
                                             actual_value = sum(sub_items)
+                                        elif format_var == "total_runtime_unseen":
+                                            with timings.track("overlay_runtime_lookup", library=self.library.name):
+                                                sub_items = self.library.cached_item_subitems(item, "episodes") if text_overlay.level in ["show", "season"] else self.library.cached_item_subitems(item, "tracks")
+                                                sub_items = [ep.duration for ep in sub_items if hasattr(ep, "duration") and ep.duration and not getattr(ep, "viewCount", 0)]  # type: ignore[union-attr]
+                                            actual_value = sum(sub_items)
                                         else:
                                             if not hasattr(item, actual_attr) or getattr(item, actual_attr) is None:
                                                 raise OverlayError(f"Overlay Error: No '{full_text}' found")
@@ -358,7 +368,7 @@ class Overlays:
                                                 final_value = actual_value.strftime(mod)  # type: ignore[union-attr]
                                             else:
                                                 final_value = actual_value.strftime("%Y-%m-%d")  # type: ignore[union-attr]
-                                        elif format_var in ["runtime", "total_runtime"]:
+                                        elif format_var in ["runtime", "total_runtime", "total_runtime_unseen"]:
                                             if mod == "H":
                                                 final_value = int((actual_value / 60000) // 60)  # type: ignore[operator]
                                             elif mod == "M":
